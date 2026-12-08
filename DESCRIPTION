@@ -22,13 +22,13 @@ Imports:
     utils,
     plotly,
     scales,
-    tidyr
+    tidyr,
+    quadprog
 Suggests:
     selectr (>= 0.5-1),
     ggnewscale,
     svglite,
     kinship2,
-    quadprog,
     ggrepel,
     paletteer,
     mockery,
