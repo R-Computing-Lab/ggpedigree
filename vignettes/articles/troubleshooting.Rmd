@@ -1,0 +1,180 @@
+---
+title: "Troubleshooting pedigree plots"
+output: rmarkdown::html_vignette
+---
+
+Run the example below once, then jump to the symptom you see. Each section
+starts from the same family. For a first plot with the bundled data, see
+[Plotting pedigrees with ggPedigree()](v00_plots.html).
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.height = 3.5)
+```
+
+```{r example-family}
+library(ggpedigree)
+
+family <- data.frame(
+  famID    = rep(1L, 5),
+  personID = 101:105,
+  dadID    = c(NA, NA, 101, 101, 101),
+  momID    = c(NA, NA, 102, 102, 102),
+  sex      = c(1, 0, 0, 1, 0),
+  affected = c(0, 1, 0, 1, 0)
+)
+
+ggPedigree(family, famID = "famID", personID = "personID")
+```
+
+Look for parents 101 and 102 above their three children. The order of the
+siblings may vary.
+
+## Why does ggPedigree() say required columns are missing?
+
+The message `ped must contain personID, sex, dadID, and momID columns`
+lists the default names even when you supply custom names. Check the spelling
+and capitalization of the columns you mapped.
+
+```{r check-names}
+my_data <- family
+names(my_data)[names(my_data) == "personID"] <- "ID"
+setdiff(c("personID", "sex", "dadID", "momID"), names(my_data))
+```
+
+Here the missing name is `personID`. Point the plotting function to `ID`
+and keep the original table intact.
+
+```{r map-id}
+ggPedigree(my_data, famID = "famID", personID = "ID")
+```
+
+## Why is a parent missing or a child disconnected?
+
+Check the rows you actually passed to the plot. Filtering can remove a
+parent while leaving that parent's ID in the children's records.
+
+```{r missing-parent}
+subset_family <- subset(family, personID != 102)
+parents <- unique(c(subset_family$dadID, subset_family$momID))
+setdiff(parents[!is.na(parents)], subset_family$personID)
+```
+
+The result, 102, tells you which record to look up. Here we can recover
+the whole family from the original table.
+
+```{r restore-family}
+complete_family <- subset(family, famID == 1)
+ggPedigree(complete_family, famID = "famID", personID = "personID")
+```
+
+Run this check within one family if IDs repeat across families. If both
+parent IDs are missing, the check has no IDs to look up. Inspect the child's
+source record before adding a relationship. For help importing family links
+from a GEDCOM file, see the [tidygedcom guides](https://r-computing-lab.github.io/tidygedcom/articles/).
+
+## Why does the same person appear twice?
+
+First check whether the input contains more than one row for the same
+person in the same family.
+
+```{r repeated-ids}
+repeated <- rbind(family, family[3, ])
+key <- repeated[c("famID", "personID")]
+repeated[duplicated(key) | duplicated(key, fromLast = TRUE), ]
+```
+
+Both rows for 103 are identical here, so `unique(repeated)` recovers the
+original table. If the rows disagree, compare the source records before
+choosing one. If the key is unique, check the labels. Two people may share
+a name. Try `config = list(label_column = "personID")`. A complex pedigree
+can also place one individual in multiple positions to draw family links.
+
+## Why are the male and female symbols reversed?
+
+Check a person whose coding you know. This example uses 0 for male and
+1 for female, reversing the original coding. Set the male code explicitly.
+
+```{r reversed-codes}
+alternate <- family
+alternate$sex <- 1 - alternate$sex
+table(alternate$sex, useNA = "ifany")
+ggPedigree(alternate, famID = "famID", personID = "personID",
+  code_male = 0
+)
+```
+
+Compare 101 and 102 with the first plot. They should retain their original
+symbols. A frequency table alone cannot tell you what the codes mean.
+
+## Why are my labels overlapping?
+
+Try short identifiers first. Turn off automatic label scaling while
+adjusting the text size so you can compare sizes directly.
+
+```{r compact-labels}
+ggPedigree(family, famID = "famID", personID = "personID",
+  config = list(
+    label_column = "personID",
+    label_scale_by_pedigree = FALSE,
+    label_text_size = 2.5
+  )
+)
+```
+
+If labels overlap only in the exported figure, increase its width at the
+intended output height. For stacked generations, increase the height instead.
+
+## Why do my labels move in the wrong direction?
+
+The pedigree uses a reversed vertical axis to place earlier generations
+above later ones. The default `label_nudge_y_flip = TRUE` compensates for
+that reversal. If you added a second axis reversal, start again with the
+original plot and adjust only the label offset.
+
+```{r move-labels}
+ggPedigree(family, famID = "famID", personID = "personID",
+  config = list(label_nudge_y = 0.3, label_nudge_y_flip = TRUE)
+)
+```
+
+## Why aren't affected individuals filled in?
+
+Check which values identify cases. Here 1 means affected. Supply the
+column name to `ggPedigree()` and the codes and color in `config`.
+
+```{r affected-symbols}
+table(family$affected, useNA = "ifany")
+ggPedigree(family, famID = "famID", personID = "personID",
+  affected_fill_column = "affected",
+  config = list(
+    affected_fill_include = TRUE,
+    affected_fill_code_affected = 1,
+    affected_fill_code_unaffected = 0,
+    affected_fill_color_affected = "#0072B2"
+  )
+)
+```
+
+Look for blue symbols at 102 and 104. If your data use different codes,
+change the two code settings to match your data dictionary.
+
+## Why is my plot slow?
+
+Time a static plot of one complete family with labels hidden. Include
+`print()` so the timing covers drawing the plot.
+
+```{r time-plot, eval=FALSE}
+system.time({
+  p <- ggPedigree(family, famID = "famID", personID = "personID",
+    interactive = FALSE,
+    config = list(founder_order_tries = 1, label_include = FALSE)
+  )
+  print(p)
+})
+```
+
+Repeat with labels enabled, then with your usual layout settings.
+If you raised `founder_order_tries`, each extra candidate layout needs
+to be scored. Keep the default of one try while adjusting colors and
+labels. If only the interactive version is slow, compare the same family
+with fewer tooltip fields.
