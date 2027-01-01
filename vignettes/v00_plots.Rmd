@@ -22,12 +22,19 @@ knitr::opts_chunk$set(
 
 This vignette demonstrates pedigree visualization with `ggPedigree()` from `ggpedigree`. Pedigree plots are central to fields like human genetics, behavioral science, and genealogy, where understanding lineage and familial relationships informs diagnosis, analysis, and interpretation. 
 
-`ggPedigree()` builds on `ggplot2` and `kinship2`, leveraging modular helpers from both `{BGmisc}` and `{ggpedigree}` to streamline plot generation while retaining full aesthetic flexibility.
+`ggPedigree()` builds on `ggplot2` and `kinship2`, leveraging modular helpers from both `{BGmisc}` and `{tidygedcom}` to streamline plot generation while retaining full aesthetic flexibility.
 
 Unlike base R pedigree tools, this package returns a `ggplot2` object, meaning users can customize their output using familiar `ggplot2` syntax, themes, scales, and layering. Throughout this vignette, we walk through basic usage, layout control, status overlays, aesthetic customization, and faceting for multifamily visualization.
 
 We use two bundled example datasets (from `BGmisc`) to illustrate the package's capabilities. The first dataset, `potter`, contains a fictional wizarding family tree, while the second dataset, `hazard`, includes a multi-generational historical pedigree with affected/unaffected status. 
 
+
+# Where to start
+
+- **Already have a table?** Start with the column names below. If yours differ, see [Using your own column names](#using-your-own-column-names).
+- **Exported a GEDCOM file from genealogy software?** The [tidygedcom getting-started guide](https://r-computing-lab.github.io/tidygedcom/articles/v000_getting-started.html) walks through export, import with `readGedcom()`, and a first pedigree diagram. Return here to customize the plot.
+- **Looking for data to practice with?** [pedigreedata](https://r-computing-lab.github.io/pedigreedata/) provides example pedigrees with phenotypes.
+- **Calculating relatedness?** Use [BGmisc](https://r-computing-lab.github.io/BGmisc/) to compute the matrix, then follow the [relatedness heatmap vignette](https://r-computing-lab.github.io/ggpedigree/articles/v30_matrix.html) to plot it.
 
 # Basic usage
 
@@ -42,7 +49,16 @@ library(tidyverse) # for data wrangling
 ```
 
 
-The simplest usage requires a data frame and column names for family and individual IDs. Here’s a basic pedigree plot using the `potter` data:
+Use one row per person. By default, `ggPedigree()` looks for four required columns. The values in `momID` and `dadID` refer to the parent's `personID`, not the parent's row number.
+
+| Column in your data | Argument | Default column name |
+|---|---|---|
+| Individual identifier | `personID` | `personID` |
+| Mother's identifier | `momID` | `momID` |
+| Father's identifier | `dadID` | `dadID` |
+| Sex | `sexVar` | `sex` |
+
+If your data contain multiple families, use `famID` to identify the family column. The example below uses the default column names.
 
 ```{r load-data, include=FALSE}
 # if you don't have the most recent version of BGmisc,
@@ -64,7 +80,11 @@ potter <- potter %>%
       TRUE ~ NA_character_
     )
   )
-# }
+  }
+```
+
+```{r show-data}
+head(potter[c("famID", "personID", "momID", "dadID", "sex")])
 ```
 
 
@@ -86,6 +106,15 @@ Behind the scenes, `ggPedigree()`:
 4. builds connection segments for spouses, siblings, parents, and offspring with `calculateConnections()`
 
 The result is returned as a `ggplot2` object, which allows immediate post-processing with standard `ggplot` syntax.
+
+## Using your own column names
+
+Pass column names as strings. For example, if your file calls the sex column `sex_code`, set `sexVar` to that name. The other columns keep their defaults.
+
+```{r custom-sex-column, fig.show="hide"}
+family <- dplyr::rename(potter, sex_code = sex)
+ggPedigree(family, sexVar = "sex_code")
+```
 
 # Customizing Aesthetics
 
