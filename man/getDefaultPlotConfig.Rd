@@ -445,7 +445,7 @@ to push outer generations further from the center (default: 0.5).}
 
 \item{segment_spouse_color}{Color for spouse segments. Default uses segment_default_color.}
 
-\item{segment_spouse_alpha}{Alpha for spouse segments. Default is 1 when segment filling is disabled, and 0.5 when enabled.}
+\item{segment_spouse_alpha}{Alpha for spouse segments. Default is 0.5 when the segment lineage legend is shown, and 1 otherwise.}
 
 \item{segment_mz_color}{Color for monozygotic twin segments. Default uses segment_default_color.}
 

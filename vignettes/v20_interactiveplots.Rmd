@@ -79,4 +79,4 @@ tryCatch(
 )
 ```
 
-The above code generates an interactive pedigree plot of the Potter family tree. You can zoom in, pan around, and hover over nodes to see more information. You can do much more with the `ggPedigreeInteractive()` function, including customizing labels, colors, and tooltips. To experience the full list of options, refer to the online article.
+If a field is missing from the tooltip, check its spelling and capitalization against `names(potter)`. The function drops fields absent from the plot data and stops if none of the requested fields remain.You can do much more with the `ggPedigreeInteractive()` function, including customizing labels, colors, and tooltips. See the [extended interactive examples](https://r-computing-lab.github.io/ggpedigree/articles/v21_extendedinteractiveplots.html) for hover styling and layout options.
