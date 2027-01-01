@@ -17,43 +17,39 @@ knitr::opts_chunk$set(
 ```
 
 ```{r libraries, message=FALSE, warning=FALSE}
-library(ggpedigree) # ggPedigree lives here
-library(BGmisc) # helper utilities & example data
-library(ggplot2) # ggplot2 for plotting
-library(viridis) # viridis for color palettes
-library(tidyverse) # for data wrangling
+library(ggpedigree)
+potter <- BGmisc::potter
 ```
 
-This vignette demonstrates how to use the `config` argument to control the behavior of pedigree plots in the `{ggpedigree}` package.
+# Reuse plot settings
 
-Every gg-based plotting function in `{ggpedigree}` accepts a `config` argument. A `config` is a named list. Each element corresponds to one plotting, layout, or aesthetic option. You pass the list to the plotting function and the plot is drawn using those values.
+Start with the default plot so you can compare it with the customized version.
 
-You do not need to supply every option. You only provide the options you want to change. Any options you do not specify will use the package defaults. You can see a full list of supported options and their defaults by reviewing the documentation for `getDefaultPlotConfig()`.
-
-This vignette demonstrates how `config` is used in practice. An extended list of all available options is provided in the online documentation.
-
-# Basic usage of `config` in `ggPedigree()`
-
-We will use the `potter` pedigree dataset bundled in `{BGmisc}`.
-
-```{r}
-library(BGmisc)
-data("potter")
+```{r default-plot}
+ggPedigree(potter)
 ```
 
-A basic pedigree plot uses defaults:
+For a crowded pedigree, hide the labels and use shape alone to distinguish sex. Save these settings in a named list so you can apply them to other families. Options you omit keep their defaults.
 
-```{r}
-ggPedigree(
-  potter,
-  famID = "famID",
-  personID = "personID",
-  momID = "momID",
-  dadID = "dadID"
+```{r compact-plot}
+compact <- list(
+  label_include = FALSE,
+  sex_color_include = FALSE,
+  sex_shape_include = TRUE
 )
+ggPedigree(potter, config = compact)
 ```
 
-## Sex coding: `code_male` and `code_female`
+To restore labels for one plot, modify a copy of the list. You can still use `compact` for the next family.
+
+```{r restore-labels, fig.show="hide"}
+labelled <- utils::modifyList(compact, list(label_include = TRUE))
+ggPedigree(potter, config = labelled)
+```
+
+See `?getDefaultPlotConfig` for the available settings and their defaults.
+
+## Sex coding and shape settings
 
 `ggPedigree()` (and other ggpedigree plots that use sex) need to know how sex is encoded in your data so they can assign the correct **shapes** (and optionally **colors**) for female, male, and unknown.
 
@@ -62,40 +58,23 @@ The `code_male` and `code_female` config options define which values in your sex
 -   `code_female = 0`
 -   `code_male = 1`
 
-If your dataset uses different codes (for example `1/2` or `"M"/"F"`), override these in `config`.
+If you know the source coding, you can map it explicitly to the defaults before plotting. Here the first source uses 1 for male and 2 for female. The second uses letters. Both produce the same values, including a missing value for unknown sex.
 
-``` r
-# Example: sex coded as 1 = male, 2 = female
-ggPedigree(
-  ped,
-  famID = "famID",
-  personID = "personID",
-  momID = "momID",
-  dadID = "dadID",
-  config = list(
-    code_male = 1,
-    code_female = 2,
-    code_unknown = 3
-  )
-)
+```{r sex-codes}
+numeric_codes <- c(1, 2, NA)
+letter_codes <- c("M", "F", NA)
+from_numbers <- c("1" = 1, "2" = 0)
+from_letters <- c("M" = 1, "F" = 0)
 
-# Example: sex coded as "M" / "F"
-ggPedigree(
-  ped,
-  famID = "famID",
-  personID = "personID",
-  momID = "momID",
-  dadID = "dadID",
-  config = list(
-    code_male = "M",
-    code_female = "F"
-  )
-)
+unname(from_numbers[as.character(numeric_codes)])
+unname(from_letters[letter_codes])
 ```
+
+Before assigning the result back to your sex column, check the original values with `table(numeric_codes, useNA = "always")`. Any code missing from the lookup becomes `NA`.
 
 Once the sex codes are interpreted correctly, the plot uses the corresponding shape settings (`sex_shape_female`, `sex_shape_male`, `sex_shape_unknown`) and, when enabled, sex-based coloring (`sex_color_include`, `sex_color_palette`).
 
 
 # Advanced Examples
 
-Additional examples are available in the online documentation to keep the package file size reasonable. These are provided as articles that demonstrate more complex pedigree plots. You can find these on the [ggpedigree website](https://r-computing-lab.github.io/ggpedigree/). 
+See the [extended configuration guide](https://r-computing-lab.github.io/ggpedigree/articles/v11_configuration_extended.html) for more examples.
