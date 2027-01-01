@@ -29,6 +29,13 @@ Unlike base R pedigree tools, this package returns a `ggplot2` object, meaning u
 We use two bundled example datasets (from `BGmisc`) to illustrate the package's capabilities. The first dataset, `potter`, contains a fictional wizarding family tree, while the second dataset, `hazard`, includes a multi-generational historical pedigree with affected/unaffected status. 
 
 
+# Where to start
+
+- **Already have a table?** Start with the column names below. If yours differ, see [Using your own column names](#using-your-own-column-names).
+- **Exported a GEDCOM file from genealogy software?** The [tidygedcom getting-started guide](https://r-computing-lab.github.io/tidygedcom/articles/v000_getting-started.html) walks through export, import with `readGedcom()`, and a first pedigree diagram. Return here to customize the plot.
+- **Looking for data to practice with?** [pedigreedata](https://r-computing-lab.github.io/pedigreedata/) provides example pedigrees with phenotypes.
+- **Calculating relatedness?** Use [BGmisc](https://r-computing-lab.github.io/BGmisc/) to compute the matrix, then follow the [relatedness heatmap vignette](https://r-computing-lab.github.io/ggpedigree/articles/v30_matrix.html) to plot it.
+
 # Basic usage
 
 We begin by loading the required libraries. These include the main plotting package `ggpedigree`, helper utilities from `BGmisc`, and supporting tools for aesthetic and data manipulation.
