@@ -60,14 +60,13 @@ Use one row per person. By default, `ggPedigree()` looks for four required colum
 
 If your data contain multiple families, use `famID` to identify the family column. The example below uses the default column names.
 
-```{r load-data}
-potter <- BGmisc::potter
-head(potter[c("famID", "personID", "momID", "dadID", "sex")])
-```
-
-For this example, we mark Fred and George as identical twins. Each twin's `twinID` points to the other twin's `personID`.
-
-```{r twin-data}
+```{r load-data, include=FALSE}
+# if you don't have the most recent version of BGmisc,
+# you may need to install it first.
+# As a stop-gap I've added the data loading here
+data("potter") # load example data from BGmisc
+# if (!"twinID" %in% names(potter)) {
+# Add twinID and zygosity columns for demonstration purposes
 potter <- potter %>%
   mutate(
     twinID = case_when(
@@ -81,11 +80,19 @@ potter <- potter %>%
       TRUE ~ NA_character_
     )
   )
+  }
+```
+
+```{r show-data}
+head(potter[c("famID", "personID", "momID", "dadID", "sex")])
 ```
 
 
 ```{r basic-usage}
-ggPedigree(potter)
+ggPedigree(potter,
+  famID = "famID",
+  personID = "personID"
+)
 ```
 
 Behind the scenes, `ggPedigree()`:
