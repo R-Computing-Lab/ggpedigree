@@ -22,7 +22,7 @@ knitr::opts_chunk$set(
 
 This vignette demonstrates pedigree visualization with `ggPedigree()` from `ggpedigree`. Pedigree plots are central to fields like human genetics, behavioral science, and genealogy, where understanding lineage and familial relationships informs diagnosis, analysis, and interpretation. 
 
-The package includes layout routines adapted from `kinship2` and uses `BGmisc` to prepare pedigree data.
+`ggPedigree()` builds on `ggplot2` and `kinship2`, leveraging modular helpers from both `{BGmisc}` and `{tidygedcom}` to streamline plot generation while retaining full aesthetic flexibility.
 
 Unlike base R pedigree tools, this package returns a `ggplot2` object, meaning users can customize their output using familiar `ggplot2` syntax, themes, scales, and layering. Throughout this vignette, we walk through basic usage, layout control, status overlays, aesthetic customization, and faceting for multifamily visualization.
 
